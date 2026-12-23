@@ -446,6 +446,7 @@ a {
   display: grid;
   max-height: 100%;
   gap: 4px;
+  overflow-x: hidden;
   overflow-y: auto;
   padding-bottom: 12px;
 }
@@ -979,6 +980,12 @@ a {
   color: #252f44;
   font-size: 14px;
   line-height: 1.75;
+}
+
+.empty-answer-state {
+  margin: 0;
+  color: #8792a6;
+  font-size: 12px;
 }
 
 .markdown-body > :first-child {

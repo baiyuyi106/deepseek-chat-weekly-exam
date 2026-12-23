@@ -10,6 +10,8 @@
    Copy-Item .env.example .env
    ```
 
+   `APP_SECRET_KEY` 应替换为随机长字符串；`APP_ENCRYPTION_KEY` 可留空，此时会基于 `APP_SECRET_KEY` 派生稳定的 Fernet 密钥。`CONTEXT7_API_KEY` 用于文档搜索。
+
 2. 启动前端、后端和数据库三个容器：
 
    ```powershell
@@ -50,6 +52,7 @@ pwsh ./scripts/install-git-hooks.ps1
 - [开发计划](docs/PLAN.md)
 - [Gitflow 规范](docs/GITFLOW.md)
 - [需求验收追踪](docs/REQUIREMENTS-TRACEABILITY.md)
+- [验收记录](docs/ACCEPTANCE.md)
 
 ## 安全说明
 

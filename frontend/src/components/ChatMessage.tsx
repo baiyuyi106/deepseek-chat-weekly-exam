@@ -111,19 +111,27 @@ export function ChatMessage({
         <div className="assistant-content">
           {message.content ? (
             <MarkdownContent content={message.content} />
-          ) : (
+          ) : message.status === "streaming" ? (
             <div className="typing-state">
               <span />
               <span />
               <span />
             </div>
+          ) : (
+            <p className="empty-answer-state">
+              {message.status === "failed"
+                ? "本次生成失败，请检查 API Key 或稍后重试。"
+                : "本次回答未生成内容。"}
+            </p>
           )}
           {isGenerating && message.content && <span className="stream-caret" />}
         </div>
 
-        {message.error && (
+        {(message.error ||
+          (message.status === "failed" && !message.content)) && (
           <p className="message-error" role="alert">
-            {message.error}
+            {message.error ||
+              "模型服务没有返回可用内容，请检查 API Key 配置后重新生成。"}
           </p>
         )}
 

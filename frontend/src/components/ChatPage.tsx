@@ -71,9 +71,11 @@ export function ChatPage({ user, onLogout }: ChatPageProps) {
   const [apiKeyModalOpen, setApiKeyModalOpen] = useState(false);
   const [pageError, setPageError] = useState("");
   const abortControllerRef = useRef<AbortController | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
 
   const activeId = activeConversation?.id ?? null;
   const balanceLabel = useMemo(() => formatBalance(balance), [balance]);
+  const latestMessage = activeConversation?.messages.at(-1);
 
   const refreshConversations = useCallback(async () => {
     const items = await listConversations();
@@ -121,6 +123,23 @@ export function ChatPage({ user, onLogout }: ChatPageProps) {
     };
   }, [onLogout, refreshBalance]);
 
+  useEffect(() => {
+    const container = chatScrollRef.current;
+    if (!container) {
+      return;
+    }
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: streaming ? "auto" : "smooth",
+    });
+  }, [
+    activeId,
+    latestMessage?.id,
+    latestMessage?.content,
+    latestMessage?.reasoning_content,
+    streaming,
+  ]);
+
   async function selectConversation(id: string) {
     if (streaming || id === activeId) {
       setSidebarOpen(false);
@@ -131,6 +150,11 @@ export function ChatPage({ user, onLogout }: ChatPageProps) {
       const detail = await getConversation(id);
       setActiveConversation(detail);
       setModelKey(detail.model_key);
+      const lastUserMessage = [...detail.messages]
+        .reverse()
+        .find((message) => message.role === "user");
+      setDeepThinking(lastUserMessage?.deep_thinking ?? false);
+      setWebSearch(lastUserMessage?.web_search ?? false);
       setSidebarOpen(false);
     } catch (error) {
       setPageError(
@@ -389,6 +413,11 @@ export function ChatPage({ user, onLogout }: ChatPageProps) {
           const detail = await getConversation(conversationId);
           setActiveConversation(detail);
           setModelKey(detail.model_key);
+          const lastUserMessage = [...detail.messages]
+            .reverse()
+            .find((message) => message.role === "user");
+          setDeepThinking(lastUserMessage?.deep_thinking ?? false);
+          setWebSearch(lastUserMessage?.web_search ?? false);
         }
       } catch {
         // Keep the locally rendered conversation if a refresh fails.
@@ -496,6 +525,7 @@ export function ChatPage({ user, onLogout }: ChatPageProps) {
         )}
 
         <div
+          ref={chatScrollRef}
           className={`chat-scroll ${
             messages.length === 0 ? "chat-scroll--empty" : ""
           }`}

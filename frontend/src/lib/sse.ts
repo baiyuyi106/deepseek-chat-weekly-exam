@@ -7,7 +7,7 @@ export class SseParser {
   private buffer = "";
 
   feed(chunk: string): ParsedServerEvent[] {
-    this.buffer += chunk.replace(/\r\n/g, "\n");
+    this.buffer = `${this.buffer}${chunk}`.replace(/\r\n/g, "\n");
     return this.drain();
   }
 

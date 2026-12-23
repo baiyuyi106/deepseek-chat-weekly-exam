@@ -24,5 +24,13 @@ describe("SseParser", () => {
       { event: "done", data: { finish_reason: "stop" } },
     ]);
   });
+
+  it("joins a CRLF boundary split across network chunks", () => {
+    const parser = new SseParser();
+    expect(parser.feed('event: delta\r\ndata: {"content":"A"}\r')).toEqual([]);
+    expect(parser.feed("\n\r\nevent: done\n")).toEqual([
+      { event: "delta", data: { content: "A" } },
+    ]);
+  });
 });
 

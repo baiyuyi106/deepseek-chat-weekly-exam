@@ -298,18 +298,19 @@ def test_regenerate_replaces_last_assistant_message(
         json={"content": "同一个问题"},
     )
 
-    regenerated = client.post(
-        f"/api/conversations/{conversation_id}/messages",
-        headers=headers,
-        json={"content": None, "regenerate": True},
-    )
-    assert regenerated.status_code == 200
-    detail = client.get(
-        f"/api/conversations/{conversation_id}",
-        headers=headers,
-    ).json()
-    assert len(detail["messages"]) == 2
-    assert detail["messages"][1]["content"] == "回答 2"
+    for expected_answer in (2, 3):
+        regenerated = client.post(
+            f"/api/conversations/{conversation_id}/messages",
+            headers=headers,
+            json={"content": None, "regenerate": True},
+        )
+        assert regenerated.status_code == 200
+        detail = client.get(
+            f"/api/conversations/{conversation_id}",
+            headers=headers,
+        ).json()
+        assert len(detail["messages"]) == 2
+        assert detail["messages"][1]["content"] == f"回答 {expected_answer}"
 
 
 def test_unknown_model_and_empty_message_are_rejected(client: TestClient) -> None:

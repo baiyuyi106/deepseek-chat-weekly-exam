@@ -7,8 +7,16 @@ import pytest
 
 from app.services import deepseek as deepseek_module
 from app.services import search as search_module
+from app.config import Settings
 from app.services.deepseek import DeepSeekGateway, StreamChunk
 from app.services.search import Context7SearchClient, Context7SearchError
+
+
+def test_default_model_ids_match_real_upstream_catalog() -> None:
+    isolated_settings = Settings(_env_file=None)
+
+    assert isolated_settings.model_id_for("flash") == "deepseek-flash"
+    assert isolated_settings.model_id_for("pro") == "deepseek-v4-pro"
 
 
 class FakeSearchResponse:

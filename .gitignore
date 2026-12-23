@@ -30,4 +30,7 @@ Thumbs.db
 *.sqlite3
 *.log
 rendered/
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
 

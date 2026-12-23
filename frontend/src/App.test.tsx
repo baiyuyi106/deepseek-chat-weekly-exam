@@ -3,9 +3,12 @@ import { render, screen } from "@testing-library/react";
 import App from "./App";
 
 describe("App", () => {
-  it("renders the project shell", () => {
+  it("redirects signed-out visitors to the login page", async () => {
+    window.localStorage.clear();
     render(<App />);
-    expect(screen.getByRole("heading", { name: "DeepSeek Chat" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "登录 DeepSeek" }),
+    ).toBeInTheDocument();
   });
 });
 

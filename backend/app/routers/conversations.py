@@ -338,7 +338,6 @@ async def send_message(
         content_parts: list[str] = []
         reasoning_parts: list[str] = []
         finish_reason: str | None = None
-        stream_status = "completed"
 
         yield _sse(
             "meta",
@@ -358,6 +357,25 @@ async def send_message(
         stream_db = SessionLocal()
         persisted_message = stream_db.get(Message, assistant_message.id)
         persisted_conversation = stream_db.get(Conversation, conversation.id)
+
+        def persist_stream(status_value: str) -> None:
+            if persisted_message is not None:
+                persisted_message.content = "".join(content_parts)
+                persisted_message.reasoning_content = "".join(reasoning_parts) or None
+                persisted_message.status = status_value
+            if persisted_conversation is not None and status_value == "completed":
+                persisted_conversation.updated_at = datetime.now(UTC)
+            try:
+                stream_db.commit()
+            except Exception:
+                stream_db.rollback()
+
+        def close_stream_session() -> None:
+            nonlocal stream_db
+            if stream_db is not None:
+                stream_db.close()
+                stream_db = None
+
         try:
             async for chunk in gateway.stream_chat(
                 api_key=api_key,
@@ -374,13 +392,8 @@ async def send_message(
                 if chunk.finish_reason:
                     finish_reason = chunk.finish_reason
 
-            if persisted_message is not None:
-                persisted_message.content = "".join(content_parts)
-                persisted_message.reasoning_content = "".join(reasoning_parts) or None
-                persisted_message.status = "completed"
-            if persisted_conversation is not None:
-                persisted_conversation.updated_at = datetime.now(UTC)
-            stream_db.commit()
+            persist_stream("completed")
+            close_stream_session()
             yield _sse(
                 "done",
                 {
@@ -389,13 +402,16 @@ async def send_message(
                 },
             )
         except asyncio.CancelledError:
-            stream_status = "cancelled"
+            persist_stream("cancelled")
+            close_stream_session()
             raise
         except DeepSeekError as exc:
-            stream_status = "failed"
+            persist_stream("failed")
+            close_stream_session()
             yield _sse("error", {"code": exc.code, "message": exc.message})
         except Exception:
-            stream_status = "failed"
+            persist_stream("failed")
+            close_stream_session()
             yield _sse(
                 "error",
                 {
@@ -404,17 +420,9 @@ async def send_message(
                 },
             )
         finally:
-            if persisted_message is not None:
-                persisted_message.content = "".join(content_parts)
-                persisted_message.reasoning_content = "".join(reasoning_parts) or None
-                persisted_message.status = stream_status
-            if persisted_conversation is not None and stream_status == "completed":
-                persisted_conversation.updated_at = datetime.now(UTC)
-            try:
-                stream_db.commit()
-            except Exception:
-                stream_db.rollback()
-            stream_db.close()
+            if stream_db is not None:
+                persist_stream("cancelled")
+                close_stream_session()
 
     return StreamingResponse(
         event_stream(),

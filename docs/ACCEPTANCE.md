@@ -15,8 +15,10 @@
 
 ```text
 .\.venv\Scripts\python.exe -m pytest backend\tests -q
-14 passed
+15 passed
 ```
+
+完整后端测试连续运行 5 次，结果均为 `15 passed`。
 
 覆盖：
 
@@ -29,6 +31,7 @@
 - Context7 来源注入、文档来源事件、来源去重
 - 上游错误与部分回答落库
 - 重新生成替换上一条助手回答
+- SSE 终态在发送 `done/error` 前完成落库并关闭独立数据库会话
 - DeepSeek 兼容 SSE 解析器
 
 ### 前端

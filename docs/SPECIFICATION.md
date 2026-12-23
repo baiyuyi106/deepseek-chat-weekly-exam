@@ -11,7 +11,7 @@
 | 主题 | 已确认或采用的决策 |
 | --- | --- |
 | 模型 API | 使用可配置的 DeepSeek/OpenAI 兼容接口；每个登录用户填写并更换自己的 API Key |
-| 默认模型标识 | Flash：`deepseek-v4.1-flash`；V4 Pro：`deepseek-v4-pro`。均可由环境变量覆盖 |
+| 默认模型标识 | 界面显示 DeepSeek-V4.1-Flash，真实上游 ID 为 `deepseek-flash`；V4 Pro 为 `deepseek-v4-pro`。均可由环境变量覆盖 |
 | 联网搜索 | 使用 Context7 `/v3/search`，由服务端使用环境变量中的 Context7 Key 调用 |
 | 上下文边界 | Context7 是技术文档检索，不是通用新闻网页搜索；搜索层保持适配器化 |
 | 数据库 | 生产环境使用 MySQL 8；自动化测试使用隔离的 SQLite 内存数据库 |

@@ -78,7 +78,7 @@ mysql     healthy   3306/tcp
 
 ## 4. 成功流式回答验证
 
-由于验收时未提供可调用的真实 DeepSeek API Key，使用 `scripts/verification/mock_deepseek.py` 作为仅验证用途的 OpenAI 兼容上游，验证了容器到上游的完整成功链路：
+为了检查无 Key 测试环境下的完整成功界面，使用 `scripts/verification/mock_deepseek.py` 作为仅验证用途的 OpenAI 兼容上游：
 
 - 深度思考内容流式输出并持久化
 - Markdown 标题、列表和代码块渲染
@@ -91,7 +91,25 @@ mysql     healthy   3306/tcp
 验证结束后已停止模拟服务，并将本地配置恢复为
 `DEEPSEEK_API_BASE_URL=https://api.deepseek.com/v1`。
 
-真实 DeepSeek Key 的最终联调仍需用户提供有效 Key 或在页面填写自己的 Key。代码不会内置或提交任何 DeepSeek Key。
+随后使用页面中用户自行保存的 Key 完成了真实 DeepSeek 上游联调，详见下一节。应用不会内置或提交任何 DeepSeek Key。
+
+## 4.1 真实 DeepSeek 模型映射核验
+
+使用页面中用户自行保存的 Key 调用真实 `GET /v1/models` 返回 HTTP 200，可用模型包括：
+
+```text
+deepseek-flash
+deepseek-v4-pro
+```
+
+因此 Flash 的上游模型映射已修正为 `deepseek-flash`，界面仍按试题参考图显示“DeepSeek-V4.1-Flash”。
+
+通过生产 Nginx → FastAPI → DeepSeek 链路重新生成“你好？”会话后：
+
+- HTTP 状态为 200
+- SSE 事件为 `meta`、43 个 `delta`、`done`
+- 助手消息状态为 `completed`
+- 回答成功落库并在页面显示
 
 ## 5. 视觉验收
 

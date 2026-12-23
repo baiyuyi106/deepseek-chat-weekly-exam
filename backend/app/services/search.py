@@ -127,12 +127,11 @@ class Context7SearchClient:
             )
 
         results: list[SourceItem] = []
-        seen: set[tuple[str, str]] = set()
+        seen_urls: set[str] = set()
         for _, source in sorted(candidates, key=lambda pair: pair[0]):
-            identity = (source.url, source.title)
-            if identity in seen or not source.snippet:
+            if source.url in seen_urls or not source.snippet:
                 continue
-            seen.add(identity)
+            seen_urls.add(source.url)
             results.append(source)
             if len(results) == 5:
                 break

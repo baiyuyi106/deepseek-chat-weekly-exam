@@ -39,7 +39,7 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:8080}
       DATABASE_URL: mysql+pymysql://${MYSQL_USER:-deepseek}:${MYSQL_PASSWORD:-deepseek_dev_password}@mysql:3306/${MYSQL_DATABASE:-deepseek_chat}?charset=utf8mb4
       DEEPSEEK_API_BASE_URL: ${DEEPSEEK_API_BASE_URL:-https://api.deepseek.com/v1}
-      DEEPSEEK_FLASH_MODEL: ${DEEPSEEK_FLASH_MODEL:-deepseek-v4.1-flash}
+      DEEPSEEK_FLASH_MODEL: ${DEEPSEEK_FLASH_MODEL:-deepseek-flash}
       DEEPSEEK_PRO_MODEL: ${DEEPSEEK_PRO_MODEL:-deepseek-v4-pro}
       DEEPSEEK_CONNECT_TIMEOUT_SECONDS: ${DEEPSEEK_CONNECT_TIMEOUT_SECONDS:-15}
       DEEPSEEK_READ_TIMEOUT_SECONDS: ${DEEPSEEK_READ_TIMEOUT_SECONDS:-180}

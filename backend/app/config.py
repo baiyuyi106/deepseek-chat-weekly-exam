@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     )
 
     deepseek_api_base_url: str = "https://api.deepseek.com/v1"
-    deepseek_flash_model: str = "deepseek-v4.1-flash"
+    deepseek_flash_model: str = "deepseek-flash"
     deepseek_pro_model: str = "deepseek-v4-pro"
     deepseek_connect_timeout_seconds: float = 15
     deepseek_read_timeout_seconds: float = 180
